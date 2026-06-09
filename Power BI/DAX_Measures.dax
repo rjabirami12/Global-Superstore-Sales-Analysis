@@ -1,0 +1,73 @@
+/*
+================================================================================
+SENIOR-LEVEL POWER BI PORTFOLIO DAX MEASURES
+================================================================================
+Add these measures to the 'superstore orders' table in your Power BI data model 
+to activate all dynamic visuals and trend analysis tools.
+*/
+
+// 1. YoY Sales Growth %
+YoY Sales Growth % = 
+VAR CurrentSales = [Total Sales]
+VAR PriorYearSales = CALCULATE([Total Sales], SAMEPERIODLASTYEAR('Date_Table'[Date]))
+RETURN
+DIVIDE(CurrentSales - PriorYearSales, PriorYearSales, 0)
+
+// 2. YoY Profit Growth %
+YoY Profit Growth % = 
+VAR CurrentProfit = [Total Profit]
+VAR PriorYearProfit = CALCULATE([Total Profit], SAMEPERIODLASTYEAR('Date_Table'[Date]))
+RETURN
+DIVIDE(CurrentProfit - PriorYearProfit, PriorYearProfit, 0)
+
+// 3. Running Total Sales
+Running Total Sales = 
+CALCULATE(
+    [Total Sales],
+    FILTER(
+        ALLSELECTED('Date_Table'),
+        'Date_Table'[Date] <= MAX('Date_Table'[Date])
+    )
+)
+
+// 4. Running Total Profit
+Running Total Profit = 
+CALCULATE(
+    [Total Profit],
+    FILTER(
+        ALLSELECTED('Date_Table'),
+        'Date_Table'[Date] <= MAX('Date_Table'[Date])
+    )
+)
+
+// 5. Revenue Contribution %
+Contribution % = 
+DIVIDE([Total Sales], CALCULATE([Total Sales], ALLSELECTED('superstore orders')), 0)
+
+// 6. Dynamic Ranking
+Dynamic Ranking = 
+RANKX(
+    ALLSELECTED('superstore orders'[Customer Name]),
+    [Total Sales],
+    ,
+    DESC
+)
+
+// 7. Market Share %
+Market Share % = 
+DIVIDE([Total Sales], CALCULATE([Total Sales], REMOVEFILTERS('superstore orders'[Category], 'superstore orders'[Sub-Category])), 0)
+
+// 8. Profitability Index
+Profitability Index = 
+DIVIDE([Total Profit], [Total Sales], 0)
+
+// 9. Customer Lifetime Value (CLV)
+Customer Lifetime Value = 
+SUMX(
+    VALUES('superstore orders'[Customer Name]),
+    [Total Sales] * [Profit Margin]
+)
+
+// 10. Average Revenue Per Customer
+Average Revenue Per Customer = 
+DIVIDE([Total Sales], DISTINCTCOUNT('superstore orders'[Customer ID]), 0)

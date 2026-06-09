@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Retail Sales & Customer Intelligence Dashboard - Portfolio</title>
+    <!-- Premium Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js CDN for high-performance interactive charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Leaflet.js CDN for interactive geographic mapping -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" type="image/png" href="assets/dashboard_logo.png">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- HEADER SECTION -->
+        <header class="dashboard-header">
+            <div class="header-content">
+                <h1>Retail Sales & Customer Intelligence Dashboard</h1>
+                <p class="subtitle">Executive Portfolio Showcase | Data Analyst Portfolio</p>
+            </div>
+            <div class="header-badge">
+                <span class="pulse-indicator"></span>
+                <span>Live Interactive Preview</span>
+            </div>
+        </header>
+
+        <!-- KPI CARDS SECTION -->
+        <section class="kpi-grid">
+            <!-- Total Sales Card -->
+            <div class="kpi-card" id="kpi-sales">
+                <div class="kpi-accent-bar"></div>
+                <div class="kpi-header">
+                    <span class="kpi-title">Total Sales</span>
+                    <span class="kpi-icon">💰</span>
+                </div>
+                <div class="kpi-value" id="val-sales">$0</div>
+                <div class="kpi-footer">
+                    <span class="kpi-trend positive" id="trend-sales">↑ 0.0%</span>
+                    <span class="kpi-period">vs Last Year</span>
+                </div>
+                <div class="kpi-sparkline-container">
+                    <canvas id="spark-sales"></canvas>
+                </div>
+            </div>
+
+            <!-- Total Profit Card -->
+            <div class="kpi-card" id="kpi-profit">
+                <div class="kpi-accent-bar"></div>
+                <div class="kpi-header">
+                    <span class="kpi-title">Total Profit</span>
+                    <span class="kpi-icon">📈</span>
+                </div>
+                <div class="kpi-value" id="val-profit">$0</div>
+                <div class="kpi-footer">
+                    <span class="kpi-trend positive" id="trend-profit">↑ 0.0%</span>
+                    <span class="kpi-period">vs Last Year</span>
+                </div>
+                <div class="kpi-sparkline-container">
+                    <canvas id="spark-profit"></canvas>
+                </div>
+            </div>
+
+            <!-- Total Orders Card -->
+            <div class="kpi-card" id="kpi-orders">
+                <div class="kpi-accent-bar"></div>
+                <div class="kpi-header">
+                    <span class="kpi-title">Total Orders</span>
+                    <span class="kpi-icon">📦</span>
+                </div>
+                <div class="kpi-value" id="val-orders">0</div>
+                <div class="kpi-footer">
+                    <span class="kpi-trend positive" id="trend-orders">↑ 0.0%</span>
+                    <span class="kpi-period">vs Last Year</span>
+                </div>
+                <div class="kpi-sparkline-container">
+                    <canvas id="spark-orders"></canvas>
+                </div>
+            </div>
+
+            <!-- Profit Margin Card -->
+            <div class="kpi-card" id="kpi-margin">
+                <div class="kpi-accent-bar"></div>
+                <div class="kpi-header">
+                    <span class="kpi-title">Profit Margin</span>
+                    <span class="kpi-icon">📊</span>
+                </div>
+                <div class="kpi-value" id="val-margin">0.0%</div>
+                <div class="kpi-footer">
+                    <span class="kpi-trend positive" id="trend-margin">↑ 0.0%</span>
+                    <span class="kpi-period">vs Last Year</span>
+                </div>
+            </div>
+
+            <!-- Average Order Value Card -->
+            <div class="kpi-card" id="kpi-aov">
+                <div class="kpi-accent-bar"></div>
+                <div class="kpi-header">
+                    <span class="kpi-title">Avg. Order Value</span>
+                    <span class="kpi-icon">🛒</span>
+                </div>
+                <div class="kpi-value" id="val-aov">$0.00</div>
+                <div class="kpi-footer">
+                    <span class="kpi-trend positive" id="trend-aov">↑ 0.0%</span>
+                    <span class="kpi-period">vs Last Year</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- FILTERS ROW SECTION -->
+        <section class="filters-panel">
+            <div class="filter-group">
+                <label for="filter-year">Year</label>
+                <select id="filter-year" class="compact-select">
+                    <option value="All">All Years</option>
+                    <option value="2026">2026</option>
+                    <option value="2025">2025</option>
+                    <option value="2024">2024</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="filter-region">Region</label>
+                <select id="filter-region" class="compact-select">
+                    <option value="All">All Regions</option>
+                    <option value="West">West</option>
+                    <option value="East">East</option>
+                    <option value="Central">Central</option>
+                    <option value="South">South</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="filter-category">Category</label>
+                <select id="filter-category" class="compact-select">
+                    <option value="All">All Categories</option>
+                    <option value="Technology">Technology</option>
+                    <option value="Office Supplies">Office Supplies</option>
+                    <option value="Furniture">Furniture</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="filter-segment">Segment</label>
+                <select id="filter-segment" class="compact-select">
+                    <option value="All">All Segments</option>
+                    <option value="Consumer">Consumer</option>
+                    <option value="Corporate">Corporate</option>
+                    <option value="Home Office">Home Office</option>
+                </select>
+            </div>
+            <button id="btn-reset" class="reset-button">
+                <span class="reset-icon">🔄</span> Reset Filters
+            </button>
+        </section>
+
+        <!-- MIDDLE SECTION (MAIN CHART + GEOGRAPHIC MAP + INSIGHTS PANEL) -->
+        <section class="middle-layout">
+            <!-- Large Main Visual: Sales & Profit Trend -->
+            <div class="chart-card main-trend-card">
+                <div class="card-header">
+                    <h2>Sales & Profit Monthly Trend</h2>
+                    <span class="subtitle-text" id="dynamic-title-trend">Showing trend over time</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="chart-trend"></canvas>
+                </div>
+            </div>
+
+            <!-- US Map Card (Geographic Sales & Profit) -->
+            <div class="chart-card main-map-card">
+                <div class="card-header">
+                    <h2>Geographic Sales & Profit</h2>
+                    <span class="subtitle-text">Sales and Profit Margin by U.S. State</span>
+                </div>
+                <!-- Leaflet Map Container -->
+                <div class="map-wrapper" id="map-leaflet-container">
+                    <div id="map-leaflet"></div>
+                </div>
+            </div>
+
+            <!-- Premium Dynamic Insights Panel -->
+            <div class="insights-card">
+                <div class="card-header">
+                    <h2>Executive Insights</h2>
+                    <span class="subtitle-text">Key performance takeaways</span>
+                </div>
+                <div class="insights-content" id="insights-panel">
+                    <!-- Dynamic insights will be injected here by app.js -->
+                </div>
+            </div>
+        </section>
+
+        <!-- BOTTOM SECTION (CATEGORY, TOP CUSTOMERS, SEGMENT DONUT) -->
+        <section class="bottom-layout">
+            <!-- Category Performance -->
+            <div class="chart-card category-card">
+                <div class="card-header">
+                    <h2>Category Sales & Profit</h2>
+                    <span class="subtitle-text">Performance by product category</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="chart-category"></canvas>
+                </div>
+            </div>
+
+            <!-- Top Customers Analysis -->
+            <div class="chart-card customers-card">
+                <div class="card-header">
+                    <h2>Top 10 Customers by Revenue</h2>
+                    <span class="subtitle-text">Top revenue generating clients</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="chart-customers"></canvas>
+                </div>
+            </div>
+
+            <!-- Segment Distribution Donut -->
+            <div class="chart-card segment-card">
+                <div class="card-header">
+                    <h2>Revenue Contribution by Segment</h2>
+                    <span class="subtitle-text">Segment distribution percentage</span>
+                </div>
+                <div class="chart-container-donut">
+                    <canvas id="chart-segment"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER & ACTION ROW -->
+        <footer class="dashboard-footer">
+            <p>Designed for portfolio presentation. All calculations are dynamic and run instantly in-browser.</p>
+            <div class="footer-links">
+                <a href="#" class="portfolio-link">📁 Portfolio Link</a>
+                <a href="#" class="portfolio-link">💼 LinkedIn Profile</a>
+            </div>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
